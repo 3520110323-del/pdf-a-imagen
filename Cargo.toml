@@ -1,0 +1,18 @@
+[package]
+name = "pdf-a-imagen"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Convierte páginas PDF en imágenes PNG o JPG"
+
+[dependencies]
+eframe = "0.31"
+egui = "0.31"
+rfd = "0.15"
+pdfium-render = { version = "0.8", features = ["image"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,28 @@
+name: Windows release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - run: cargo test --target x86_64-pc-windows-msvc
+      - run: cargo build --release --target x86_64-pc-windows-msvc
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/x86_64-pc-windows-msvc/release/pdf-a-imagen.exe dist/
+          if ($env:PDFIUM_DLL_BASE64) { [IO.File]::WriteAllBytes("dist/pdfium.dll", [Convert]::FromBase64String($env:PDFIUM_DLL_BASE64)) }
+          Compress-Archive dist/* pdf-a-imagen-windows-x64.zip
+        env:
+          PDFIUM_DLL_BASE64: ${{ secrets.PDFIUM_DLL_BASE64 }}
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: pdf-a-imagen-windows-x64.zip
