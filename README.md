@@ -1,19 +1,25 @@
 # PDF a imagen
 Aplicación de escritorio para convertir páginas PDF a PNG o JPG.
 
-## Requisitos y compilación
-Rust estable y Cargo. En Windows 10/11 x64 instala Rust desde rustup y ejecuta `cargo build --release` (MSVC toolchain y Visual Studio Build Tools C++ requeridos por dependencias gráficas). PDFium se carga dinámicamente desde `pdfium.dll`; la aplicación no es autónoma hasta distribuir esa DLL compatible junto al ejecutable. Consigue una compilación PDFium de confianza, coloca `pdfium.dll` junto a `pdf-a-imagen.exe`. No se instala Poppler ni Ghostscript.
+## Generar el instalador de Windows
+En Windows 10/11 x64 instala la toolchain MSVC de Rust estable (`rustup toolchain install stable-x86_64-pc-windows-msvc`), Visual Studio Build Tools con C++ y [Inno Setup 6](https://jrsoftware.org/isinfo.php). Desde la raíz del repositorio ejecuta en PowerShell:
+
+```powershell
+.\scripts\build-windows.ps1
+```
+
+El script ejecuta las pruebas y compila la aplicación, descarga PDFium x64 desde una versión fijada de [pdfium-binaries](https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium/8230), verifica su SHA-256 y genera `dist\pdf-a-imagen-setup-x64.exe` y `dist\pdf-a-imagen-windows-x64.zip`. El instalador incluye `pdfium.dll` y los avisos de licencia de PDFium; no requiere configurar secretos ni instalar Poppler o Ghostscript. En una compilación local se usa la versión de `Cargo.toml`; al crear una etiqueta `vX.Y.Z`, se utiliza esa versión.
 
 ## Uso
-Selecciona PDF, páginas (`todas`, `1-3,5`), DPI (36–600), formato/calidad JPG, carpeta y pulsa Convertir. Nombres: `documento_pagina_001.png`. Las salidas existentes nunca se reemplazan; se informa el primer conflicto. Los PDF cifrados requieren contraseña, función aún no implementada.
+Al abrir un PDF se muestra su cantidad de páginas. Selecciona páginas (`todas`, `1-3,5`), DPI (36–600), formato/calidad JPG y carpeta; la conversión muestra progreso sin bloquear la interfaz. Nombres: `documento_pagina_001.png`. Las salidas existentes nunca se reemplazan; se informa el primer conflicto. Los PDF cifrados requieren contraseña, función aún no implementada.
 
 ## Pruebas
 `cargo test`
 
 ## Distribución
-GitHub Actions compila Windows x64 y empaqueta EXE más `pdfium.dll` (debe configurarse el secreto/recurso `PDFIUM_DLL_BASE64` con DLL x64 compatible) en ZIP. Sin esa DLL, el ejecutable no arranca la conversión. No se declara portable/autónomo. Desinstalación: elimina la carpeta extraída.
+GitHub Actions ejecuta el mismo script en `workflow_dispatch` y al publicar una etiqueta `v*`. El flujo deja disponibles como artefactos el instalador y el ZIP; en etiquetas, adjunta ambos a la publicación de GitHub. El instalador crea accesos directos y se desinstala desde la configuración de Aplicaciones de Windows. El ZIP incluye el ejecutable, PDFium y sus avisos de licencia. No se afirma que el paquete sea autónomo o portable sin verificarlo en Windows limpio.
 
 ## Solución de problemas
-Si falta PDFium, instala `pdfium.dll` junto al EXE. PDFs protegidos, dañados o con páginas fuera del rango muestran error legible.
+Si Windows bloquea la descarga del instalador, comprueba sus propiedades y permite la ejecución solo si procede de una publicación oficial del repositorio. PDFs protegidos, dañados o con páginas fuera del rango muestran un error legible.
 
 MIT. Ver LICENSE.
